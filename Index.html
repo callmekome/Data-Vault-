@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DataVault — Buy Data Instantly</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+
+<style>
+:root{
+  --bg:#070B10;--surface:#0D1219;--card:#121820;--border:#1E2835;
+  --text:#E8EDF3;--muted:#5A6A7E;--accent:#00D4FF;
+  --green:#00E676;--red:#FF3D57;--radius:16px;
+  --mtn:#FFCC00;--airtel:#FF2222;--glo:#00C853;--nine:#009688;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Inter,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button,input{font-family:Inter,sans-serif}
+body::before{content:"";position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.glow-orb{position:fixed;border-radius:50%;pointer-events:none;z-index:0;filter:blur(120px);opacity:.12}
+.glow-orb.one{width:500px;height:500px;background:var(--accent);top:-200px;right:-100px}
+.glow-orb.two{width:400px;height:400px;background:#7B2FBE;bottom:-150px;left:-100px}
+.brand-text{font-weight:900;font-size:1.35rem;letter-spacing:-.7px;background:linear-gradient(135deg,#fff,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.app-logo{width:36px;height:36px;object-fit:cover;border-radius:10px;border:1px solid rgba(0,212,255,.35);box-shadow:0 0 18px rgba(0,212,255,.25)}
+.auth-img-logo{width:44px;height:44px}
+.net-logo-img{width:52px;height:52px;object-fit:contain;border-radius:14px;padding:6px;background:#fff;margin:0 auto 12px}
+#auth-screen{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
+#auth-screen.hidden{display:none}
+.auth-box{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:40px;width:100%;max-width:420px;position:relative;z-index:1;animation:fadeUp .4s ease}
+.auth-logo{font-weight:800;font-size:1.5rem;display:flex;align-items:center;gap:10px;margin-bottom:32px;justify-content:center}
+.auth-tabs{display:flex;background:var(--surface);border-radius:12px;padding:4px;margin-bottom:28px}
+.auth-tab{flex:1;padding:9px;border:none;background:none;color:var(--muted);font-size:.88rem;border-radius:9px;cursor:pointer;transition:.2s}
+.auth-tab.active{background:var(--card);color:var(--accent);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.auth-form{display:none}.auth-form.active{display:block;animation:fadeUp .25s ease}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;color:var(--muted);font-size:.78rem;margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px}
+.form-group input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.95rem;padding:12px 16px;outline:none}
+.form-group input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,212,255,.08)}
+.input-hint{color:var(--muted);font-size:.75rem;margin-top:5px}
+.password-wrap{position:relative}.password-wrap input{padding-right:44px}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
+.strength-bar{height:3px;border-radius:3px;background:var(--border);margin-top:6px;overflow:hidden}
+.strength-fill{height:100%;border-radius:3px;transition:.3s;width:0}
+.error-msg{background:rgba(255,61,87,.1);border:1px solid rgba(255,61,87,.25);border-radius:8px;padding:10px 14px;color:var(--red);font-size:.82rem;margin-bottom:14px;display:none}
+.forgot-link{text-align:right;margin-bottom:6px}
+.forgot-link a{color:var(--accent);font-size:.8rem;cursor:pointer;text-decoration:none}
+.auth-footer{text-align:center;color:var(--muted);font-size:.82rem;margin-top:20px}
+.auth-footer a{color:var(--accent);text-decoration:none;font-weight:600;cursor:pointer}
+.btn-full,.btn-primary{background:var(--accent);color:#070B10;font-weight:800;border:none;cursor:pointer;transition:.2s}
+.btn-full{width:100%;font-size:.95rem;padding:14px;border-radius:12px;box-shadow:0 0 20px rgba(0,212,255,.25);display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px}
+.btn-full:hover,.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 30px rgba(0,212,255,.4)}
+.btn-full:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-primary{font-size:.9rem;padding:12px 28px;border-radius:12px;box-shadow:0 0 20px rgba(0,212,255,.3)}
+.btn-outline{background:transparent;color:var(--text);font-weight:700;font-size:.9rem;padding:12px 28px;border-radius:12px;border:1px solid var(--border);cursor:pointer;transition:.2s}
+.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-danger{background:rgba(255,61,87,.12);color:var(--red);border:1px solid rgba(255,61,87,.35);font-weight:800;width:100%;padding:14px;border-radius:12px;cursor:pointer;margin-top:10px}
+.btn-danger:hover{background:rgba(255,61,87,.2)}
+.btn-warning{background:rgba(255,214,0,.12);color:#FFD600;border:1px solid rgba(255,214,0,.35);font-weight:800;width:100%;padding:14px;border-radius:12px;cursor:pointer;margin-top:10px}
+#main-app{display:none}#main-app.visible{display:block}
+nav{position:sticky;top:0;z-index:100;background:rgba(7,11,16,.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-weight:800;font-size:1.3rem;color:var(--text);display:flex;align-items:center;gap:8px;cursor:pointer}
+.nav-links{display:flex;gap:4px}
+.nav-links button{background:none;border:none;color:var(--muted);font-size:.88rem;padding:8px 14px;border-radius:8px;cursor:pointer;transition:.2s}
+.nav-links button:hover,.nav-links button.active{color:var(--text);background:var(--card)}
+.nav-links button.active{color:var(--accent)}
+.nav-right{display:flex;align-items:center;gap:10px}
+.wallet-badge{background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:10px;padding:6px 14px;font-size:.82rem;color:var(--accent);cursor:pointer;display:flex;align-items:center;gap:6px}
+.wallet-badge .dot{width:6px;height:6px;background:var(--green);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.user-menu-wrap{position:relative}
+.user-btn{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:6px 14px;font-size:.82rem;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px}
+.user-btn:hover{border-color:var(--accent);color:var(--accent)}
+.user-avatar{width:22px;height:22px;border-radius:50%;background:var(--accent);color:#070B10;font-size:.7rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.user-menu{position:absolute;top:50px;right:0;width:230px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px;box-shadow:0 12px 35px rgba(0,0,0,.4);z-index:300;display:none}
+.user-menu.open{display:block;animation:fadeUp .2s ease}
+.menu-item{width:100%;background:none;border:none;color:var(--text);text-align:left;padding:12px 14px;border-radius:10px;cursor:pointer;font-size:.88rem;transition:.2s}
+.menu-item:hover{background:var(--surface);color:var(--accent)}
+.menu-item.logout-item:hover{color:var(--red)}
+.page{display:none;padding:32px 24px;max-width:1100px;margin:0 auto}
+.page.active{display:block;animation:fadeUp .35s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.hero{text-align:center;padding:60px 20px 40px}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:50px;padding:6px 16px;font-size:.78rem;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;margin-bottom:24px}
+.hero h1{font-size:clamp(2.2rem,5vw,3.8rem);font-weight:900;line-height:1.1;letter-spacing:-1px;margin-bottom:16px}
+.hero h1 .highlight{background:linear-gradient(135deg,var(--accent),#7B2FBE);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.hero p{color:var(--muted);font-size:1.05rem;max-width:480px;margin:0 auto 32px;line-height:1.7}
+.hero-cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.stats-bar{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:40px 0}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;text-align:center}
+.stat-card .val{font-size:1.8rem;font-weight:900;color:var(--accent);display:block}
+.stat-card .label{color:var(--muted);font-size:.82rem;margin-top:4px}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:10px}
+.section-header h2{font-size:1.3rem;font-weight:800}
+.section-header .sub{color:var(--muted);font-size:.83rem}
+.tag{display:inline-block;background:rgba(0,212,255,.1);color:var(--accent);border-radius:6px;padding:3px 10px;font-size:.75rem;font-weight:700}
+.network-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-bottom:36px}
+.network-card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);padding:24px 20px;cursor:pointer;transition:.25s;text-align:center;position:relative;overflow:hidden}
+.network-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;opacity:0;transition:.25s}
+.network-card.mtn::before{background:var(--mtn)}.network-card.airtel::before{background:var(--airtel)}.network-card.glo::before{background:var(--glo)}.network-card.nine::before{background:var(--nine)}
+.network-card:hover,.network-card.selected{transform:translateY(-4px);box-shadow:0 12px 40px rgba(0,0,0,.4)}
+.network-card.selected{border-color:var(--accent)}
+.network-card.selected::before,.network-card:hover::before{opacity:1}
+.net-name{font-weight:800;font-size:1rem}
+.net-sub{color:var(--muted);font-size:.78rem;margin-top:4px}
+.plans-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.plan-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;cursor:pointer;transition:.2s;position:relative}
+.plan-card:hover{border-color:rgba(0,212,255,.4);transform:translateY(-2px)}
+.plan-card.selected{border-color:var(--accent);background:rgba(0,212,255,.06)}
+.plan-size{font-size:1.4rem;font-weight:900}
+.plan-dur{color:var(--muted);font-size:.78rem;margin:2px 0 10px}
+.plan-price{font-weight:800;color:var(--accent);font-size:1rem}
+.badge-popular{position:absolute;top:-1px;right:-1px;background:var(--accent);color:#070B10;font-size:.65rem;font-weight:800;padding:3px 8px;border-radius:0 10px 0 8px}
+.buy-form{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:28px;max-width:520px}
+.details-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:24px;max-width:620px}
+.detail-row{display:flex;justify-content:space-between;gap:20px;padding:13px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+.detail-row:last-child{border-bottom:none}
+.detail-row span:first-child{color:var(--muted)}
+.detail-row span:last-child{font-weight:800;text-align:right}
+.warning-box{background:rgba(255,214,0,.08);border:1px solid rgba(255,214,0,.25);border-radius:12px;padding:14px;color:#FFD600;font-size:.85rem;line-height:1.6;margin:16px 0}
+.danger-box{background:rgba(255,61,87,.08);border:1px solid rgba(255,61,87,.25);border-radius:12px;padding:14px;color:var(--red);font-size:.85rem;line-height:1.6;margin:16px 0}
+.order-summary{background:rgba(0,212,255,.05);border:1px solid rgba(0,212,255,.15);border-radius:10px;padding:16px;margin-bottom:18px}
+.order-row{display:flex;justify-content:space-between;align-items:center;font-size:.87rem;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.order-row:last-child{border-bottom:none;font-weight:700;font-size:.95rem}
+.order-row .key{color:var(--muted)}
+.order-row .val.price{color:var(--accent);font-weight:900}
+.steps{display:flex;margin-bottom:28px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.step{flex:1;padding:12px;text-align:center;font-size:.8rem;color:var(--muted);border-right:1px solid var(--border)}
+.step:last-child{border-right:none}.step.active{background:rgba(0,212,255,.08);color:var(--accent)}.step.done{color:var(--green)}
+.step .snum{display:block;font-weight:900;font-size:1rem;margin-bottom:2px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.wallet-hero{background:linear-gradient(135deg,#0D1F33 0%,#0a1520 100%);border:1px solid var(--border);border-radius:var(--radius);padding:32px;margin-bottom:24px;position:relative;overflow:hidden}
+.wh-label{color:var(--muted);font-size:.82rem;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
+.wh-balance{font-size:2.8rem;font-weight:900;color:var(--text);line-height:1;margin-bottom:4px}
+.wh-balance .bal-num{color:var(--accent)}
+.wh-sub{color:var(--muted);font-size:.83rem;margin-bottom:24px}
+.wallet-actions{display:flex;gap:12px;flex-wrap:wrap}
+.wact-btn{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--accent);border-radius:10px;padding:10px 20px;font-size:.88rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px}
+.wact-btn:hover{background:rgba(0,212,255,.2)}
+.tx-list{display:flex;flex-direction:column;gap:10px}
+.tx-item{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 18px;display:flex;align-items:center;gap:14px}
+.tx-icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.tx-icon.fund{background:rgba(0,230,118,.12);color:var(--green)}
+.tx-icon.data{background:rgba(0,212,255,.1);color:var(--accent)}
+.tx-info{flex:1}.tx-desc{font-size:.9rem;font-weight:700}.tx-date{color:var(--muted);font-size:.78rem;margin-top:2px}
+.tx-amount{font-weight:900;font-size:.95rem}.tx-amount.plus{color:var(--green)}.tx-amount.minus{color:var(--red)}
+.tx-status{font-size:.7rem;padding:3px 8px;border-radius:6px;background:rgba(0,230,118,.1);color:var(--green)}
+.empty-tx{text-align:center;padding:50px 20px;color:var(--muted)}.empty-tx .e-icon{font-size:2.5rem;margin-bottom:10px;opacity:.35}
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.8);backdrop-filter:blur(8px);align-items:center;justify-content:center;padding:20px}
+.modal-overlay.open{display:flex;animation:fadeIn .2s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:32px;width:100%;max-width:420px;position:relative;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--surface);border:none;color:var(--muted);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.modal h3{font-size:1.2rem;font-weight:800;margin-bottom:6px}.modal .modal-sub{color:var(--muted);font-size:.85rem;margin-bottom:24px}
+.amount-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 14px;font-size:.82rem;cursor:pointer;color:var(--text)}
+.chip:hover,.chip.active{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.07)}
+.bank-card{background:linear-gradient(135deg,#0a1f35,#0d2840);border:1px solid rgba(0,212,255,.2);border-radius:16px;padding:22px;margin-bottom:18px}
+.bank-card-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bank-logo-wrap{display:flex;align-items:center;gap:10px}.bank-logo{width:38px;height:38px;background:linear-gradient(135deg,#00b4d8,#0077b6);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.bank-name{font-weight:800;font-size:.95rem}.bank-type{color:var(--muted);font-size:.72rem}.bank-badge{background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.25);color:var(--green);font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:20px}
+.bank-acct-label{color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.bank-acct-row{display:flex;align-items:center;gap:12px}.bank-acct-num{font-weight:900;font-size:1.6rem;color:var(--text);letter-spacing:2px}
+.copy-btn{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.25);color:var(--accent);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:.8rem}
+.copy-btn.copied{background:rgba(0,230,118,.1);border-color:rgba(0,230,118,.3);color:var(--green)}
+.transfer-steps{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.tstep{display:flex;align-items:flex-start;gap:10px;font-size:.85rem;color:var(--muted);line-height:1.5}
+.tstep-num{width:22px;height:22px;border-radius:50%;background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.2);color:var(--accent);font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.pending-pulse{width:60px;height:60px;border-radius:50%;background:rgba(255,214,0,.1);border:2px solid rgba(255,214,0,.3);margin:0 auto;animation:pendingPulse 1.5s ease-in-out infinite}
+@keyframes pendingPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.12);opacity:.6}}
+.toast{position:fixed;bottom:24px;right:24px;z-index:999;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 20px;display:flex;align-items:center;gap:10px;font-size:.88rem;box-shadow:0 8px 32px rgba(0,0,0,.5);transform:translateY(100px);opacity:0;transition:.3s;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}.toast.success .toast-dot{background:var(--green)}.toast.error .toast-dot{background:var(--red)}
+.toast-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:700px){
+  .two-col{grid-template-columns:1fr}
+  .stats-bar{grid-template-columns:1fr 1fr}
+  nav{padding:0 16px}
+  .nav-links{display:none}
+  .page{padding:20px 16px}
+  .hero{padding:40px 0 20px}
+  .auth-box{padding:28px 22px}
+  .user-name-mobile{display:none}
+  .bank-acct-row{flex-direction:column;align-items:flex-start}
+  .tx-item{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="glow-orb one"></div>
+<div class="glow-orb two"></div>
+
+<div id="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo"><img src="https://i.ibb.co/h1r2XNYp/c15f3fa36e78.jpg" class="app-logo auth-img-logo" alt="Logo"><span class="brand-text">DataVault</span></div>
+    <div class="auth-tabs"><button class="auth-tab active" onclick="switchTab('login')">Sign In</button><button class="auth-tab" onclick="switchTab('signup')">Create Account</button></div>
+    <div class="auth-form active" id="form-login">
+      <div class="error-msg" id="login-error"></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="login-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Password</label><div class="password-wrap"><input type="password" id="login-password" placeholder="Enter your password"/><button class="pw-toggle" onclick="togglePw('login-password',this)" type="button">👁</button></div></div>
+      <div class="forgot-link"><a onclick="showToast('Forgot password feature coming soon','error')">Forgot password?</a></div>
+      <button class="btn-full" id="login-btn" onclick="handleLogin()">Sign In →</button>
+      <div class="auth-footer">No account? <a onclick="switchTab('signup')">Create one free</a></div>
+    </div>
+    <div class="auth-form" id="form-signup">
+      <div class="error-msg" id="signup-error"></div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="signup-name" placeholder="e.g. Chukwudi Okafor"/></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="signup-email" placeholder="you@example.com"/></div>
+      <div class="form-group"><label>Phone Number</label><input type="tel" id="signup-phone" placeholder="e.g. 08012345678" maxlength="11"/></div>
+      <div class="form-group"><label>Password</label><div class="password-wrap"><input type="password" id="signup-password" placeholder="Min. 8 characters" oninput="checkStrength(this)"/><button class="pw-toggle" onclick="togglePw('signup-password',this)" type="button">👁</button></div><div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div><div class="input-hint" id="strength-label">Use 8+ characters with numbers</div></div>
+      <div class="form-group"><label>Confirm Password</label><div class="password-wrap"><input type="password" id="signup-confirm" placeholder="Repeat your password"/><button class="pw-toggle" onclick="togglePw('signup-confirm',this)" type="button">👁</button></div></div>
+      <button class="btn-full" id="signup-btn" onclick="handleSignup()">Create Account →</button>
+      <div class="auth-footer">Already have one? <a onclick="switchTab('login')">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<div id="main-app">
+  <nav>
+    <div class="nav-logo" onclick="showPage('home')"><img src="https://i.ibb.co/h1r2XNYp/c15f3fa36e78.jpg" class="app-logo" alt="Logo"><span class="brand-text">DataVault</span></div>
+    <div class="nav-links">
+      <button onclick="showPage('home')" id="nav-home" class="active">Home</button>
+      <button onclick="showPage('buy')" id="nav-buy">Buy Data</button>
+      <button onclick="showPage('wallet')" id="nav-wallet">Wallet</button>
+      <button onclick="showPage('history')" id="nav-history">History</button>
+      <button onclick="showPage('admin')" id="nav-admin" style="display:none;">Admin</button>
+    </div>
+    <div class="nav-right">
+      <div class="wallet-badge" onclick="showPage('wallet')"><div class="dot"></div><span id="nav-balance">₦0.00</span></div>
+      <div class="user-menu-wrap">
+        <div class="user-btn" onclick="toggleUserMenu()"><div class="user-avatar" id="user-avatar">?</div><span class="user-name-mobile" id="user-name-nav">User</span><span>☰</span></div>
+        <div class="user-menu" id="user-menu">
+          <button class="menu-item" onclick="openProfile()">Profile</button>
+          <button class="menu-item" onclick="openPersonalDetails()">Personal Details</button>
+          <button class="menu-item" onclick="openChangePassword()">Change Password</button>
+          <button class="menu-item" onclick="goToHistoryFromMenu()">Transaction History</button>
+<button class="menu-item" id="menu-admin" onclick="showPage('admin')" style="display:none;">Admin Panel</button>
+<button class="menu-item logout-item" onclick="handleLogout()">Logout</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page active" id="page-home">
+    <div class="hero">
+      <div class="hero-badge">⚡ Instant Delivery · 24/7 Service</div>
+      <h1>Buy Mobile Data<br/><span class="highlight">Fast & Cheap.</span></h1>
+      <p>Top up MTN, Airtel, Glo & 9mobile instantly. Fund your wallet and never run out of data.</p>
+      <div class="hero-cta"><button class="btn-primary" onclick="showPage('buy')">Buy Data Now</button><button class="btn-outline" onclick="openFundModal()">Fund Wallet</button></div>
+    </div>
+    <div class="stats-bar"><div class="stat-card"><span class="val">12K+</span><div class="label">Happy Customers</div></div><div class="stat-card"><span class="val">₦0</span><div class="label">Service Charges</div></div><div class="stat-card"><span class="val">&lt;30s</span><div class="label">Avg. Delivery</div></div></div>
+    <div class="section-header"><h2>Supported Networks</h2><span class="tag">4 Networks</span></div>
+    <div class="network-grid" id="home-networks"></div>
+  </div>
+
+  <div class="page" id="page-buy">
+    <div class="steps"><div class="step active" id="step1"><span class="snum">1</span>Network</div><div class="step" id="step2"><span class="snum">2</span>Plan</div><div class="step" id="step3"><span class="snum">3</span>Confirm</div></div>
+    <div id="buy-step1"><div class="section-header"><h2>Select Network</h2><span class="sub">Choose your provider</span></div><div class="network-grid" id="buy-networks"></div></div>
+    <div id="buy-step2" style="display:none"><div class="section-header"><div><h2 id="step2-title">Choose Plan</h2><div class="sub">Pick a bundle</div></div><button class="btn-outline" onclick="goStep(1)">← Back</button></div><div class="plans-grid" id="plan-list"></div></div>
+    <div id="buy-step3" style="display:none">
+      <div class="section-header"><div><h2>Complete Order</h2><div class="sub">Enter phone & confirm</div></div><button class="btn-outline" onclick="goStep(2)">← Back</button></div>
+      <div class="two-col">
+        <div class="buy-form">
+          <div class="form-group"><label>Recipient Phone Number</label><input type="tel" id="phone-input" placeholder="e.g. 08012345678" maxlength="11"/></div>
+          <div class="order-summary"><div class="order-row"><span class="key">Network</span><span class="val" id="os-network">—</span></div><div class="order-row"><span class="key">Bundle</span><span class="val" id="os-bundle">—</span></div><div class="order-row"><span class="key">Validity</span><span class="val" id="os-dur">—</span></div><div class="order-row"><span class="key">Amount</span><span class="val price" id="os-price">—</span></div></div>
+          <button class="btn-full" id="pay-wallet-btn" onclick="payWithWallet()">⚡ Pay with Wallet</button>
+          <div style="color:var(--muted);font-size:.75rem;text-align:center;margin-top:10px">💳 Deducted from your wallet balance</div>
+        </div>
+        <div><div class="details-card"><div style="font-weight:800;margin-bottom:16px">Your Wallet</div><div style="font-size:2rem;font-weight:900;color:var(--accent)" id="checkout-balance">₦0.00</div><div style="color:var(--muted);font-size:.8rem;margin:4px 0 20px">Available balance</div><button class="wact-btn" onclick="openFundModal()" style="width:100%;justify-content:center">+ Fund Wallet</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="page-wallet">
+    <div class="wallet-hero"><div class="wh-label">Total Balance</div><div class="wh-balance"><span class="bal-num" id="w-balance-main">0.00</span> <small style="font-size:1.2rem;color:var(--muted)">NGN</small></div><div class="wh-sub" id="w-last-funded">Fund your wallet to get started</div><div class="wallet-actions"><button class="wact-btn" onclick="openFundModal()">↑ Fund Wallet</button><button class="wact-btn" onclick="showPage('buy')">⚡ Buy Data</button><button class="wact-btn" onclick="showPage('history')">≡ History</button></div></div>
+    <div class="section-header"><h2>Recent Transactions</h2><span class="tag" id="tx-count">0 transactions</span></div><div class="tx-list" id="wallet-tx-list"></div>
+  </div>
+
+  <div class="page" id="page-history"><div class="section-header"><h2>Transaction History</h2><span class="tag" id="hist-count">0 records</span></div><div class="tx-list" id="history-tx-list"></div></div>
+
+  <div class="page" id="page-profile">
+    <div class="section-header"><h2>Profile</h2><span class="tag">Account Info</span></div>
+    <div class="details-card">
+      <div class="detail-row"><span>Name</span><span id="profile-name">—</span></div>
+      <div class="detail-row"><span>Email</span><span id="profile-email">—</span></div>
+      <div class="detail-row"><span>Phone</span><span id="profile-phone">—</span></div>
+      <div class="detail-row"><span>Status</span><span id="profile-status">—</span></div>
+      <div class="detail-row"><span>Wallet Balance</span><span>₦<span id="profile-wallet">0</span></span></div>
+    </div>
+  </div>
+
+  <div class="page" id="page-personal">
+    <div class="section-header"><h2>Personal Details</h2><span class="tag">Edit Info</span></div>
+    <div class="buy-form">
+      <div class="form-group"><label>Full Name</label><input id="edit-name" placeholder="Full Name"></div>
+      <div class="form-group"><label>Gmail / Email</label><input type="email" id="edit-email" placeholder="Email"></div>
+      <div class="form-group"><label>Phone Number</label><input id="edit-phone" placeholder="Phone Number"></div>
+      <button class="btn-full" onclick="savePersonalDetails()">Save Changes</button>
+
+      <div class="warning-box">
+        Temporary delete will disable your account. You will not be able to login until admin restores it.
+      </div>
+      <button class="btn-warning" onclick="temporaryDeleteAccount()">Temporary Delete Account</button>
+
+      <div class="danger-box">
+        Permanent delete will remove your account, wallet history, and transactions from this browser.
+      </div>
+      <button class="btn-danger" onclick="permanentDeleteAccount()">Permanent Delete Account</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-password">
+    <div class="section-header"><h2>Change Password</h2><span class="tag">Security</span></div>
+    <div class="buy-form">
+      <div class="form-group"><label>Old Password</label><input type="password" id="old-password"></div>
+      <div class="form-group"><label>New Password</label><input type="password" id="new-password"></div>
+      <div class="form-group"><label>Confirm New Password</label><input type="password" id="confirm-new-password"></div>
+      <button class="btn-full" onclick="changePassword()">Update Password</button>
+    </div>
+  </div>
+
+  <div class="page" id="page-admin">
+    <div class="section-header"><h2>Admin Panel</h2><span class="tag">Pending Payments</span></div>
+    <div class="tx-list" id="admin-pending-list"></div>
+    <div style="height:24px"></div>
+    <div class="section-header"><h2>Disabled Accounts</h2><span class="tag">Restore Users</span></div>
+    <div class="tx-list" id="admin-disabled-list"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="fund-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeFundModal()">✕</button>
+    <div id="fund-step-amount">
+      <h3>Fund Your Wallet</h3><p class="modal-sub">Choose how much you want to add to your wallet.</p>
+      <div class="form-group"><label>Amount (₦)</label><div class="amount-chips"><div class="chip" onclick="selectChip(this,500)">₦500</div><div class="chip" onclick="selectChip(this,1000)">₦1,000</div><div class="chip" onclick="selectChip(this,2000)">₦2,000</div><div class="chip" onclick="selectChip(this,5000)">₦5,000</div><div class="chip" onclick="selectChip(this,10000)">₦10,000</div></div><input type="number" id="fund-amount" placeholder="Or enter custom amount (min ₦100)" min="100" oninput="onFundInput()"/></div>
+      <button class="btn-full" onclick="showBankDetails()">Proceed to Payment →</button>
+    </div>
+    <div id="fund-step-bank" style="display:none">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px"><button onclick="backToAmount()" style="background:var(--surface);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 12px;cursor:pointer">← Back</button><h3 style="margin:0">Transfer Details</h3></div>
+      <div style="background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center"><span style="color:var(--muted);font-size:.85rem">Transfer exactly</span><span style="font-weight:900;font-size:1.4rem;color:var(--accent)" id="bank-amount-display">₦0</span></div>
+      <div class="bank-card">
+        <div class="bank-card-top"><div class="bank-logo-wrap"><div class="bank-logo">P</div><div><div class="bank-name">PalmPay</div><div class="bank-type">Mobile Bank</div></div></div><div class="bank-badge">Transfer</div></div>
+        <div class="bank-acct-label">Account Number</div><div class="bank-acct-row"><div class="bank-acct-num">8059068000</div><button class="copy-btn" onclick="copyAcct()" id="copy-btn" type="button">⧉ Copy</button></div>
+        <div style="margin-top:14px"><div class="bank-acct-label">Account Name</div><div style="font-weight:800;font-size:1.05rem;color:var(--text);margin-top:4px">Komen</div></div>
+      </div>
+      <div class="transfer-steps"><div class="tstep"><span class="tstep-num">1</span><span>Open your banking app or USSD</span></div><div class="tstep"><span class="tstep-num">2</span><span>Transfer <strong id="tstep-amount" style="color:var(--accent)">₦0</strong> to the account above</span></div><div class="tstep"><span class="tstep-num">3</span><span>Come back and tap <strong style="color:var(--green)">I've Sent the Money</strong></span></div></div>
+      <button class="btn-full" style="background:var(--green);color:#070B10" onclick="confirmTransfer()">✅ I've Sent the Money</button>
+      <div style="color:var(--muted);font-size:.75rem;text-align:center;margin-top:10px;line-height:1.6">⚠️ Your wallet will be credited after admin approval.</div>
+    </div>
+    <div id="fund-step-pending" style="display:none;text-align:center;padding:10px 0">
+      <div style="font-size:3rem;margin-bottom:16px">⏳</div><h3>Payment Pending</h3>
+      <p style="color:var(--muted);font-size:.88rem;line-height:1.7;margin:12px 0 24px">Your transfer of <strong id="pending-amount" style="color:var(--accent)">₦0</strong> is being reviewed.<br/>Admin will approve it soon.</p>
+      <div class="pending-pulse"></div><button class="btn-full" style="margin-top:24px" onclick="closeFundModal()">OK, Got It</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><div class="toast-dot"></div><span id="toast-msg"></span></div>
+
+<script>
+const ADMIN_EMAIL="okesanyaoluwakomiyo@gmail.com";
+const TELEGRAM_BOT_TOKEN="8585589895:AAEq0WZBK9yp2Cmphc7gYx08c6rXy6MAsvg";
+const TELEGRAM_CHAT_ID="8363110667";
+
+const NETWORKS={
+  mtn:{name:"MTN",cls:"mtn",logo:"https://i.ibb.co/R4z9cJwq/44d7893f3f90.png",plans:[{id:"m1",size:"500MB",dur:"3 Day",price:150},{id:"m2",size:"1GB",dur:"7 Day",price:300},{id:"m3",size:"3GB",dur:"7 Days",price:500},{id:"m4",size:"6GB",dur:"7 Days",price:1000,popular:true},{id:"m5",size:"12GB",dur:"14 Days",price:1500},{id:"m6",size:"20GB",dur:"30 Days",price:3000}]},
+  airtel:{name:"Airtel",cls:"airtel",logo:"https://i.ibb.co/gLDsrPRb/e5209288c5f3.jpg",plans:[{id:"a1",size:"500MB",dur:"7 Day",price:140},{id:"a2",size:"1GB",dur:"7 Days",price:250},{id:"a3",size:"2GB",dur:"7 Days",price:500,popular:true},{id:"a4",size:"5GB",dur:"30 Days",price:1700},{id:"a5",size:"10GB",dur:"30 Days",price:2500},{id:"a6",size:"25GB",dur:"30 Days",price:5500}]},
+  glo:{name:"Glo",cls:"glo",logo:"https://i.ibb.co/Fbcb2swD/aab89f668f22.jpg",plans:[{id:"g1",size:"1GB",dur:"7 Day",price:200},{id:"g2",size:"2GB",dur:"1 Day",price:400},{id:"g3",size:"5GB",dur:"7 Days",price:1000,popular:true},{id:"g4",size:"10GB",dur:"30 Days",price:2000},{id:"g5",size:"15GB",dur:"30 Days",price:3000},{id:"g6",size:"50GB",dur:"30 Days",price:8000}]},
+  "9mobile":{name:"9mobile",cls:"nine",logo:"https://i.ibb.co/zWbgWfB4/cf366fcd9e96.jpg",plans:[{id:"n1",size:"500MB",dur:"7 Day",price:100},{id:"n2",size:"1GB",dur:"7 Days",price:300},{id:"n3",size:"1.5GB",dur:"30 Days",price:500,popular:true},{id:"n4",size:"4.5GB",dur:"30 Days",price:1000},{id:"n5",size:"11GB",dur:"30 Days",price:2000},{id:"n6",size:"27.5GB",dur:"30 Days",price:4000}]}
+};
+
+let userStore=JSON.parse(localStorage.getItem("datavault_users"))||{};
+function saveUsers(){localStorage.setItem("datavault_users",JSON.stringify(userStore))}
+let state={user:null,walletBalance:0,selectedNetwork:null,selectedPlan:null,currentStep:1,transactions:[]};
+const BANK_DETAILS={bank:"PalmPay",accountNumber:"8059068000",accountName:"Komen"};
+let pendingFundAmount=0,toastTimer;
+
+function switchTab(tab){["login","signup"].forEach(t=>document.getElementById("form-"+t).classList.toggle("active",t===tab));document.querySelectorAll(".auth-tab").forEach((b,i)=>b.classList.toggle("active",tab==="login"?i===0:i===1));clearErrors()}
+function clearErrors(){["login-error","signup-error"].forEach(id=>{let e=document.getElementById(id);e.style.display="none";e.textContent=""})}
+function showErr(id,msg){let e=document.getElementById(id);e.textContent=msg;e.style.display="block"}
+function togglePw(id,btn){let i=document.getElementById(id);i.type=i.type==="password"?"text":"password";btn.textContent=i.type==="password"?"👁":"🙈"}
+function checkStrength(input){let v=input.value,f=document.getElementById("strength-fill"),l=document.getElementById("strength-label"),s=0;if(v.length>=8)s++;if(/[0-9]/.test(v))s++;if(/[A-Z]/.test(v))s++;if(/[^A-Za-z0-9]/.test(v))s++;let c=["#FF3D57","#FFD600","#00B0FF","#00E676"],a=["Too weak","Fair","Good","Strong 💪"];f.style.width=s*25+"%";f.style.background=c[s-1]||"transparent";l.textContent=s?a[s-1]:"Use 8+ characters with numbers";l.style.color=c[s-1]||"var(--muted)"}
+
+function handleSignup(){
+  let name=document.getElementById("signup-name").value.trim(),email=document.getElementById("signup-email").value.trim().toLowerCase(),phone=document.getElementById("signup-phone").value.trim(),pw=document.getElementById("signup-password").value,confirm=document.getElementById("signup-confirm").value;
+  if(!name||!email||!phone||!pw||!confirm)return showErr("signup-error","Please fill in all fields.");
+  if(!email.includes("@"))return showErr("signup-error","Enter a valid email address.");
+  if(phone.length<10)return showErr("signup-error","Enter a valid phone number.");
+  if(pw.length<8)return showErr("signup-error","Password must be at least 8 characters.");
+  if(pw!==confirm)return showErr("signup-error","Passwords do not match.");
+  if(userStore[email])return showErr("signup-error","This email is already registered. Please sign in.");
+  let btn=document.getElementById("signup-btn");btn.innerHTML='<div class="spinner"></div> Creating account...';btn.disabled=true;
+  setTimeout(()=>{btn.innerHTML="Create Account →";btn.disabled=false;userStore[email]={name,email,phone,password:pw,walletBalance:0,transactions:[],status:"active"};saveUsers();state.user=userStore[email];state.walletBalance=0;state.transactions=[];launchApp();showToast("👋 Welcome "+name.split(" ")[0]+"! Fund your wallet to get started.")},800)
+}
+
+function handleLogin(){
+  let email=document.getElementById("login-email").value.trim().toLowerCase(),pw=document.getElementById("login-password").value;
+  if(!email||!pw)return showErr("login-error","Please fill in all fields.");
+  let btn=document.getElementById("login-btn");btn.innerHTML='<div class="spinner"></div> Signing in...';btn.disabled=true;
+  setTimeout(()=>{
+    btn.innerHTML="Sign In →";btn.disabled=false;
+    if(!userStore[email])return showErr("login-error","Account not found. Please sign up.");
+    if(userStore[email].status==="disabled")return showErr("login-error","This account is temporarily disabled. Contact admin to restore it.");
+    if(userStore[email].password!==pw)return showErr("login-error","Incorrect password. Try again.");
+    let u=userStore[email];if(!u.status)u.status="active";state.user=u;state.walletBalance=u.walletBalance||0;state.transactions=[...(u.transactions||[])];launchApp()
+  },800)
+}
+
+function launchApp(){
+  document.getElementById("auth-screen").classList.add("hidden");document.getElementById("main-app").classList.add("visible");
+  let first=state.user.name.split(" ")[0];document.getElementById("user-name-nav").textContent=first;document.getElementById("user-avatar").textContent=first[0].toUpperCase();
+  document.getElementById("nav-admin").style.display = "inline-block";
+  document.getElementById("menu-admin").style.display = "block";
+  buildNetworkCards("home-networks",false);buildNetworkCards("buy-networks",true);updateBalanceUI();renderTxLists();goStep(1);showPage("home")
+}
+function handleLogout(){syncUser();state={user:null,walletBalance:0,selectedNetwork:null,selectedPlan:null,currentStep:1,transactions:[]};closeUserMenu();document.getElementById("main-app").classList.remove("visible");document.getElementById("auth-screen").classList.remove("hidden");["login-email","login-password","signup-name","signup-email","signup-phone","signup-password","signup-confirm","phone-input","fund-amount"].forEach(id=>{let e=document.getElementById(id);if(e)e.value=""});clearErrors();switchTab("login");showToast("You have been signed out.")}
+function syncUser(){if(state.user){userStore[state.user.email]=state.user;userStore[state.user.email].walletBalance=state.walletBalance;userStore[state.user.email].transactions=state.transactions;saveUsers()}}
+
+function toggleUserMenu(){document.getElementById("user-menu").classList.toggle("open")}
+function closeUserMenu(){let m=document.getElementById("user-menu");if(m)m.classList.remove("open")}
+function openProfile(){closeUserMenu();showPage("profile");loadProfile()}
+function openPersonalDetails(){closeUserMenu();showPage("personal");loadPersonalDetails()}
+function openChangePassword(){closeUserMenu();showPage("password")}
+function goToHistoryFromMenu(){closeUserMenu();showPage("history")}
+function showPage(name){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.querySelectorAll(".nav-links button").forEach(b=>b.classList.remove("active"));document.getElementById("page-"+name).classList.add("active");let n=document.getElementById("nav-"+name);if(n)n.classList.add("active");if(name==="wallet"||name==="history")renderTxLists();if(name==="admin")renderAdminPanel();if(name==="profile")loadProfile();if(name==="personal")loadPersonalDetails();updateBalanceUI();closeUserMenu()}
+
+function loadProfile(){if(!state.user)return;document.getElementById("profile-name").textContent=state.user.name;document.getElementById("profile-email").textContent=state.user.email;document.getElementById("profile-phone").textContent=state.user.phone;document.getElementById("profile-status").textContent=state.user.status||"active";document.getElementById("profile-wallet").textContent=state.walletBalance.toLocaleString()}
+function loadPersonalDetails(){if(!state.user)return;document.getElementById("edit-name").value=state.user.name;document.getElementById("edit-email").value=state.user.email;document.getElementById("edit-phone").value=state.user.phone}
+
+function savePersonalDetails(){
+  let name=document.getElementById("edit-name").value.trim();
+  let newEmail=document.getElementById("edit-email").value.trim().toLowerCase();
+  let phone=document.getElementById("edit-phone").value.trim();
+  if(!name||!newEmail||!phone)return showToast("Please fill all fields","error");
+  if(!newEmail.includes("@"))return showToast("Enter a valid email","error");
+
+  let oldEmail=state.user.email;
+
+  if(newEmail!==oldEmail&&userStore[newEmail]){
+    return showToast("This email already belongs to another account","error");
+  }
+
+  state.user.name=name;
+  state.user.email=newEmail;
+  state.user.phone=phone;
+  state.user.walletBalance=state.walletBalance;
+  state.user.transactions=state.transactions;
+  if(!state.user.status)state.user.status="active";
+
+  if(newEmail!==oldEmail){
+    delete userStore[oldEmail];
+  }
+
+  userStore[newEmail]=state.user;
+  saveUsers();
+
+  let first=name.split(" ")[0];
+  document.getElementById("user-name-nav").textContent=first;
+  document.getElementById("user-avatar").textContent=first[0].toUpperCase();
+  document.getElementById("nav-admin").style.display = "inline-block";
+  showToast("Personal details updated");
+}
+
+function temporaryDeleteAccount(){
+  if(!state.user)return;
+  let ok=confirm("Temporary delete will disable this account. You cannot login again until admin restores it. Continue?");
+  if(!ok)return;
+  state.user.status="disabled";
+  syncUser();
+  showToast("Account temporarily disabled","error");
+  setTimeout(()=>handleLogout(),900);
+}
+
+function permanentDeleteAccount(){
+  if(!state.user)return;
+  let first=confirm("Permanent delete will remove your account and all transactions. Continue?");
+  if(!first)return;
+  let second=confirm("Are you very sure? This cannot be undone.");
+  if(!second)return;
+  let email=state.user.email;
+  delete userStore[email];
+  saveUsers();
+  state={user:null,walletBalance:0,selectedNetwork:null,selectedPlan:null,currentStep:1,transactions:[]};
+  document.getElementById("main-app").classList.remove("visible");
+  document.getElementById("auth-screen").classList.remove("hidden");
+  switchTab("signup");
+  showToast("Account permanently deleted","error");
+}
+
+function changePassword(){let oldP=document.getElementById("old-password").value,newP=document.getElementById("new-password").value,confirmP=document.getElementById("confirm-new-password").value;if(!oldP||!newP||!confirmP)return showToast("Please fill all fields","error");if(oldP!==state.user.password)return showToast("Old password is incorrect","error");if(newP.length<8)return showToast("New password must be at least 8 characters","error");if(newP!==confirmP)return showToast("New passwords do not match","error");state.user.password=newP;syncUser();document.getElementById("old-password").value="";document.getElementById("new-password").value="";document.getElementById("confirm-new-password").value="";showToast("Password changed successfully")}
+
+function buildNetworkCards(cid,isBuyPage){let c=document.getElementById(cid);if(!c)return;c.innerHTML="";Object.entries(NETWORKS).forEach(([id,net])=>{let d=document.createElement("div");d.className="network-card "+net.cls;if(isBuyPage)d.id="net-card-"+id;d.innerHTML=`<img src="${net.logo}" class="net-logo-img" alt="${net.name} Logo"><div class="net-name">${net.name}</div><div class="net-sub">From ₦${Math.min(...net.plans.map(p=>p.price))} · ${net.plans.length} Plans</div>`;d.onclick=()=>{if(isBuyPage){selectNetwork(id);goStep(2)}else{showPage("buy");selectNetwork(id);setTimeout(()=>goStep(2),80)}};c.appendChild(d)})}
+function selectNetwork(id){state.selectedNetwork=id;state.selectedPlan=null;document.querySelectorAll("#buy-networks .network-card").forEach(c=>c.classList.remove("selected"));let card=document.getElementById("net-card-"+id);if(card)card.classList.add("selected")}
+function renderPlans(){let net=NETWORKS[state.selectedNetwork];if(!net)return;document.getElementById("step2-title").textContent=net.name+" Plans";let list=document.getElementById("plan-list");list.innerHTML="";net.plans.forEach(plan=>{let d=document.createElement("div");d.className="plan-card";d.id="plan-"+plan.id;d.innerHTML=`${plan.popular?'<div class="badge-popular">POPULAR</div>':""}<div class="plan-size">${plan.size}</div><div class="plan-dur">${plan.dur}</div><div class="plan-price">₦${plan.price.toLocaleString()}</div>`;d.onclick=()=>{selectPlan(plan);goStep(3)};list.appendChild(d)})}
+function selectPlan(plan){state.selectedPlan=plan;document.querySelectorAll(".plan-card").forEach(c=>c.classList.remove("selected"));let card=document.getElementById("plan-"+plan.id);if(card)card.classList.add("selected");refreshOrderSummary()}
+function refreshOrderSummary(){let net=NETWORKS[state.selectedNetwork],plan=state.selectedPlan;if(!net||!plan)return;document.getElementById("os-network").textContent=net.name;document.getElementById("os-bundle").textContent=plan.size;document.getElementById("os-dur").textContent=plan.dur;document.getElementById("os-price").textContent="₦"+plan.price.toLocaleString();document.getElementById("checkout-balance").textContent="₦"+state.walletBalance.toLocaleString()}
+function goStep(step){state.currentStep=step;document.getElementById("buy-step1").style.display=step===1?"block":"none";document.getElementById("buy-step2").style.display=step===2?"block":"none";document.getElementById("buy-step3").style.display=step===3?"block":"none";[1,2,3].forEach(i=>{let e=document.getElementById("step"+i);e.classList.remove("active","done");if(i<step)e.classList.add("done");if(i===step)e.classList.add("active")});if(step===2)renderPlans();if(step===3)refreshOrderSummary()}
+
+function payWithWallet(){let phone=document.getElementById("phone-input").value.trim();if(!phone||phone.length<10)return showToast("Enter a valid phone number","error");if(!state.selectedPlan)return showToast("No plan selected","error");if(state.walletBalance<=0){showToast("Wallet is empty — fund it first!","error");setTimeout(()=>openFundModal(),700);return}if(state.walletBalance<state.selectedPlan.price){showToast("Insufficient balance","error");setTimeout(()=>openFundModal(),700);return}let btn=document.getElementById("pay-wallet-btn");btn.innerHTML='<div class="spinner"></div> Processing...';btn.disabled=true;setTimeout(()=>{let net=NETWORKS[state.selectedNetwork];state.walletBalance-=state.selectedPlan.price;state.transactions.unshift({id:"tx"+Date.now(),type:"data",desc:net.name+" "+state.selectedPlan.size+" — "+phone,amount:-state.selectedPlan.price,date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),status:"success"});syncUser();updateBalanceUI();renderTxLists();showToast("✅ "+net.name+" "+state.selectedPlan.size+" sent to "+phone+"!");btn.innerHTML="⚡ Pay with Wallet";btn.disabled=false;document.getElementById("phone-input").value="";goStep(1);showPage("home")},1500)}
+
+function openFundModal(){document.getElementById("fund-modal").classList.add("open");showFundStep("amount");closeUserMenu()}
+function closeFundModal(){document.getElementById("fund-modal").classList.remove("open");setTimeout(()=>{document.getElementById("fund-amount").value="";document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));showFundStep("amount");pendingFundAmount=0;resetCopyBtn()},300)}
+function showFundStep(step){document.getElementById("fund-step-amount").style.display=step==="amount"?"block":"none";document.getElementById("fund-step-bank").style.display=step==="bank"?"block":"none";document.getElementById("fund-step-pending").style.display=step==="pending"?"block":"none"}
+function selectChip(el,amount){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"));el.classList.add("active");document.getElementById("fund-amount").value=amount}
+function onFundInput(){document.querySelectorAll(".chip").forEach(c=>c.classList.remove("active"))}
+function showBankDetails(){let amount=parseInt(document.getElementById("fund-amount").value);if(!amount||amount<100)return showToast("Enter at least ₦100","error");pendingFundAmount=amount;let f="₦"+amount.toLocaleString();document.getElementById("bank-amount-display").textContent=f;document.getElementById("tstep-amount").textContent=f;document.getElementById("pending-amount").textContent=f;showFundStep("bank")}
+function backToAmount(){showFundStep("amount")}
+function copyAcct(){navigator.clipboard.writeText(BANK_DETAILS.accountNumber).then(()=>{let b=document.getElementById("copy-btn");b.innerHTML="✓ Copied!";b.classList.add("copied");showToast("Account number copied!");setTimeout(resetCopyBtn,2500)}).catch(()=>showToast("Copy failed","error"))}
+function resetCopyBtn(){let b=document.getElementById("copy-btn");if(b){b.innerHTML="⧉ Copy";b.classList.remove("copied")}}
+
+function confirmTransfer(){
+  if(!pendingFundAmount||pendingFundAmount<100)return showToast("Invalid transfer amount","error");
+  let already=state.transactions.some(tx=>tx.type==="fund"&&tx.status==="pending"&&tx.amount===pendingFundAmount);
+  if(already)return showToast("This transfer is already marked as pending.","error");
+  showFundStep("pending");
+  state.transactions.unshift({id:"PEND_"+Date.now(),type:"fund",desc:"Wallet Top-up — Pending Confirmation",amount:pendingFundAmount,date:new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),status:"pending"});
+  syncUser();renderTxLists();sendTelegramNotification(pendingFundAmount);
+}
+
+function sendTelegramNotification(amount){
+  if(!state.user)return;
+  if(TELEGRAM_BOT_TOKEN==="YOUR_NEW_BOT_TOKEN_HERE"||TELEGRAM_CHAT_ID==="YOUR_CHAT_ID_HERE"){console.log("Telegram not configured");return}
+  let message=`🚨 New Payment Alert
+
+👤 Name: ${state.user.name}
+📧 Gmail: ${state.user.email}
+📱 Phone: ${state.user.phone}
+💰 Amount: ₦${amount.toLocaleString()}
+🧾 Status: Pending Confirmation
+⏰ Date: ${new Date().toLocaleString()}`;
+  fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:message})}).then(r=>r.json()).then(d=>console.log("Telegram sent:",d)).catch(e=>console.error("Telegram error:",e));
+}
+
+function sendTelegramApprovalNotification(user, amount, status){
+  if(TELEGRAM_BOT_TOKEN==="8585589895:AAEq0WZBK9yp2Cmphc7gYx08c6rXy6MAsvg"||TELEGRAM_CHAT_ID==="8363110667"){
+    console.log("Telegram not configured");
+    return;
+  }
+
+  let icon = status === "approved" ? "✅" : "❌";
+  let title = status === "approved" ? "Payment Approved" : "Payment Rejected";
+
+  let message =
+`${icon} ${title}
+
+👤 Name: ${user.name}
+📧 Gmail: ${user.email}
+📱 Phone: ${user.phone}
+💰 Amount: ₦${amount.toLocaleString()}
+📌 Status: ${status === "approved" ? "Wallet credited" : "Payment rejected"}
+⏰ Date: ${new Date().toLocaleString()}`;
+
+  fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      chat_id:TELEGRAM_CHAT_ID,
+      text:message
+    })
+  })
+  .then(r=>r.json())
+  .then(d=>console.log("Telegram approval sent:",d))
+  .catch(e=>console.error("Telegram approval error:",e));
+}
+
+
+function renderAdminPanel(){
+  let list=document.getElementById("admin-pending-list");
+  let disabledList=document.getElementById("admin-disabled-list");
+  list.innerHTML="";
+  disabledList.innerHTML="";
+
+  if(!state.user||state.user.email!==ADMIN_EMAIL){
+    list.innerHTML='<div class="empty-tx"><div class="e-icon">🔒</div><p>You are not allowed to view this page.</p></div>';
+    disabledList.innerHTML="";
+    return;
+  }
+
+  let foundPending=false;
+  let foundDisabled=false;
+
+  Object.values(userStore).forEach(user=>{
+    (user.transactions||[]).forEach(tx=>{
+      if(tx.type==="fund"&&tx.status==="pending"){
+        foundPending=true;
+        let item=document.createElement("div");
+        item.className="tx-item";
+        item.innerHTML=`<div class="tx-icon fund">↑</div><div class="tx-info"><div class="tx-desc">${user.name} — ${user.email}</div><div class="tx-date">Phone: ${user.phone} • Pending top-up: ₦${tx.amount.toLocaleString()} • ${tx.date}</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="wact-btn" onclick="approvePayment('${user.email}','${tx.id}')">Accept</button><button class="wact-btn" onclick="rejectPayment('${user.email}','${tx.id}')" style="color:var(--red);border-color:rgba(255,61,87,.3)">Reject</button></div>`;
+        list.appendChild(item);
+      }
+    });
+
+    if(user.status==="disabled"){
+      foundDisabled=true;
+      let item=document.createElement("div");
+      item.className="tx-item";
+      item.innerHTML=`<div class="tx-icon data">🔒</div><div class="tx-info"><div class="tx-desc">${user.name} — ${user.email}</div><div class="tx-date">Phone: ${user.phone} • Account is temporarily disabled</div></div><button class="wact-btn" onclick="restoreAccount('${user.email}')">Restore</button>`;
+      disabledList.appendChild(item);
+    }
+  });
+
+  if(!foundPending)list.innerHTML='<div class="empty-tx"><div class="e-icon">✅</div><p>No pending payments.</p></div>';
+  if(!foundDisabled)disabledList.innerHTML='<div class="empty-tx"><div class="e-icon">✅</div><p>No disabled accounts.</p></div>';
+}
+
+function approvePayment(email,txId){
+  if(!state.user||state.user.email!==ADMIN_EMAIL){
+    return showToast("Only admin can approve payments.","error");
+  }
+
+  let user=userStore[email];
+  if(!user)return;
+
+  let tx=user.transactions.find(t=>t.id===txId);
+  if(!tx||tx.status!=="pending")return;
+
+  user.walletBalance=(user.walletBalance||0)+tx.amount;
+  tx.status="success";
+  tx.desc="Wallet Top-up — Approved";
+
+  saveUsers();
+
+  sendTelegramApprovalNotification(user,tx.amount,"approved");
+
+  showToast("Payment approved and user credited.");
+  renderAdminPanel();
+}
+
+
+
+function rejectPayment(email,txId){
+  if(!state.user||state.user.email!==ADMIN_EMAIL){
+    return showToast("Only admin can reject payments.","error");
+  }
+
+  let user=userStore[email];
+  if(!user)return;
+
+  let tx=user.transactions.find(t=>t.id===txId);
+  if(!tx||tx.status!=="pending")return;
+
+  tx.status="rejected";
+  tx.desc="Wallet Top-up — Rejected";
+
+  saveUsers();
+
+  sendTelegramApprovalNotification(user,tx.amount,"rejected");
+
+  showToast("Payment rejected.","error");
+  renderAdminPanel();
+}
+
+
+function restoreAccount(email){if(!state.user||state.user.email!==ADMIN_EMAIL)return showToast("Only admin can restore accounts.","error");if(!userStore[email])return;userStore[email].status="active";saveUsers();showToast("Account restored successfully");renderAdminPanel()}
+
+function updateBalanceUI(){let b=state.walletBalance.toLocaleString();document.getElementById("nav-balance").textContent="₦"+b;document.getElementById("w-balance-main").textContent=b;let c=document.getElementById("checkout-balance");if(c)c.textContent="₦"+b;let lf=document.getElementById("w-last-funded");if(lf){let f=state.transactions.find(tx=>tx.type==="fund"&&tx.status==="success");lf.textContent=f?"Last funded "+f.date:"Fund your wallet to get started"}}
+function renderTxLists(){["wallet-tx-list","history-tx-list"].forEach(id=>{let el=document.getElementById(id);if(!el)return;el.innerHTML="";if(!state.transactions.length){el.innerHTML='<div class="empty-tx"><div class="e-icon">📭</div><p>No transactions yet.<br/>Fund your wallet to get started.</p></div>'}else{state.transactions.forEach(tx=>{let plus=tx.amount>0,p=tx.status==="pending",r=tx.status==="rejected",item=document.createElement("div");item.className="tx-item";item.innerHTML=`<div class="tx-icon ${tx.type}">${tx.type==="fund"?"↑":"⚡"}</div><div class="tx-info"><div class="tx-desc">${tx.desc}</div><div class="tx-date">${tx.date}</div></div><div style="text-align:right"><div class="tx-amount ${plus?"plus":"minus"}">${plus?"+":""}₦${Math.abs(tx.amount).toLocaleString()}</div><div class="tx-status" style="${p?"background:rgba(255,214,0,.1);color:#FFD600;":r?"background:rgba(255,61,87,.1);color:var(--red);":""}">${p?"⏳ pending":r?"rejected":tx.status}</div></div>`;el.appendChild(item)})}let cid=id==="wallet-tx-list"?"tx-count":"hist-count";document.getElementById(cid).textContent=state.transactions.length+" transaction"+(state.transactions.length!==1?"s":"")})}
+function showToast(msg,type="success"){let t=document.getElementById("toast");document.getElementById("toast-msg").textContent=msg;t.className="toast "+type;clearTimeout(toastTimer);requestAnimationFrame(()=>{t.classList.add("show");toastTimer=setTimeout(()=>t.classList.remove("show"),3800)})}
+
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("fund-modal").addEventListener("click",e=>{if(e.target===e.currentTarget)closeFundModal()});
+  document.getElementById("login-password").addEventListener("keydown",e=>{if(e.key==="Enter")handleLogin()});
+  document.getElementById("signup-confirm").addEventListener("keydown",e=>{if(e.key==="Enter")handleSignup()});
+  document.addEventListener("click",e=>{let menu=document.getElementById("user-menu"),wrap=document.querySelector(".user-menu-wrap");if(menu&&wrap&&!wrap.contains(e.target))menu.classList.remove("open")});
+});
+</script>
+</body>
+</html>
